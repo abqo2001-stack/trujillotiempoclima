@@ -1,0 +1,27 @@
+
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel Climático</title><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>body{font-family:Arial;background:#eef;margin:20px}.box{max-width:1100px;margin:auto;background:#fff;padding:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:4px;text-align:center}input{width:70px}canvas{max-height:350px}</style></head><body><div class=box>
+<h2>Panel Climático</h2>
+Año <select id=y></select> Mes <select id=m><option>Julio</option></select>
+<button onclick="save()">Guardar navegador</button>
+<button onclick="exp()">Exportar JSON</button>
+<input type=file id=imp>
+<canvas id=g></canvas>
+<div id=stats></div>
+<table><thead><tr><th>Día</th><th>Máxima</th><th>Mínima</th></tr></thead><tbody id=tb></tbody></table>
+</div>
+<script>
+const db={};for(let a=2021;a<=2026;a++){db[a]={Julio:{max:Array(31).fill(""),min:Array(31).fill("")}}}
+db[2026].Julio.max=[25.7,24.6,25.3,24.5,24.8,26.1,23.6,25.3,24.4,25.8,24.6,25.3,25.8,25.5,26.0,23.3,23.4,"","","","","","","","","","","","","",""];
+db[2026].Julio.min=[19.8,20.9,21.1,20.8,21.1,21.2,21.4,21.3,21.4,21.5,21.2,21.4,22.0,22.2,21.4,20.9,21.5,"","","","","","","","","","","","","",""];
+const ys=document.getElementById('y');for(let a=2021;a<=2026;a++)ys.add(new Option(a,a));ys.value=2026;
+const c=new Chart(g,{type:'line',data:{labels:[...Array(31)].map((_,i)=>i+1),datasets:[{label:'Max',data:[]},{label:'Min',data:[]}]}})
+function render(){let d=db[y.value].Julio;tb.innerHTML="";for(let i=0;i<31;i++){tb.innerHTML+=`<tr><td>${i+1}</td><td><input value="${d.max[i]}" oninput="db[y.value].Julio.max[${i}]=this.value;upd()"></td><td><input value="${d.min[i]}" oninput="db[y.value].Julio.min[${i}]=this.value;upd()"></td></tr>`}upd()}
+function upd(){let d=db[y.value].Julio;c.data.datasets[0].data=d.max;c.data.datasets[1].data=d.min;c.update();let mx=d.max.filter(x=>x!=="").map(Number),mn=d.min.filter(x=>x!=="").map(Number);stats.innerHTML=`Máx:${Math.max(...mx)}°C | Mín:${Math.min(...mn)}°C`}
+y.onchange=render;render();
+function save(){localStorage.clima=JSON.stringify(db);alert('Guardado')}
+if(localStorage.clima){Object.assign(db,JSON.parse(localStorage.clima))}
+function exp(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='clima.json';a.click()}
+imp.onchange=e=>{let f=e.target.files[0];let r=new FileReader();r.onload=()=>{Object.assign(db,JSON.parse(r.result));render()};r.readAsText(f)}
+</script></body></html>
